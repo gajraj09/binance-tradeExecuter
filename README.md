@@ -4,6 +4,30 @@ Binance Webhook TradePlacer is a Flask backend for algo trading that receives au
 
 Its main execution goal is to avoid taker fees. Instead of sending market orders, the backend places post-only limit orders at maker-friendly prices using the current best bid or best ask, then keeps managing the order until it fills or needs to be replaced.
 
+## Dashboard
+
+### Open Position
+
+Displays the current futures position, live PNL, latest fill information, and any active maker orders.
+
+![Open Position Dashboard](docs/screenshots/dashboard-open-position.png)
+
+---
+
+### Payload History
+
+Shows recently received webhook payloads, including entry and exit signals, side, quantity, trigger time, and price.
+
+![Payload History Dashboard](docs/screenshots/dashboard-payload-history.png)
+
+---
+
+### Trade History
+
+Displays recent Binance Futures trade fills, including execution price, realized PNL, commission, order ID, and execution time.
+
+![Trade History Dashboard](docs/screenshots/dashboard-trade-history.png)
+
 ## What It Does
 
 - Accepts `POST /webhook` payloads containing `symbol`, `side`, `quantity`, `price`, `status`, and `secret`.
