@@ -168,7 +168,7 @@ http://localhost:5000/ping
 
 The dashboard includes operational controls for live trading:
 
-- `Stop Bot` stops accepting webhook trade execution and stops local order workers.
+- `Stop Bot` stops webhook trade execution, pauses automated stop-loss execution, stops local order workers, and cancels open orders for detected open-position symbols.
 - If open positions exist, the dashboard warns that stopping the bot can leave positions exposed and may cause unwanted loss.
 - `Start Bot` resumes webhook payload execution.
 - `Exit Open Trade` places a managed post-only maker exit order for the selected open position.

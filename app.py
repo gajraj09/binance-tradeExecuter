@@ -1465,6 +1465,7 @@ def api_bot_start():
 @app.route("/api/bot/stop", methods=["POST"])
 def api_bot_stop():
     with lock:
+        set_bot_enabled(False, "Bot is stopping automated execution.")
         stop_order_workers()
         dashboard_cache.clear()
         try:
