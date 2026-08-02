@@ -1,0 +1,7 @@
+flask
+flask-cors
+python-binance
+requests
+websocket-client
+python-dotenv
+

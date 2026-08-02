@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TradePlacer UI</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #0f172a; color: #f8fafc; padding: 24px; }
+    .card { background: #111827; padding: 20px; border-radius: 12px; max-width: 700px; margin: auto; }
+    textarea { width: 100%; min-height: 220px; border-radius: 8px; padding: 10px; font-family: monospace; }
+    button { margin-top: 10px; padding: 10px 14px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; }
+    .primary { background: #22c55e; color: white; }
+    .secondary { background: #3b82f6; color: white; margin-left: 8px; }
+    .status { margin-top: 12px; padding: 10px; border-radius: 8px; background: #1f2937; }
+    label { display: block; margin-top: 10px; font-size: 0.95rem; }
+    input { width: 100%; padding: 8px; border-radius: 6px; border: 1px solid #374151; margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>TradePlacer Frontend</h2>
+    <p>Paste a webhook payload JSON, then send it to the backend or trigger a chase limit order.</p>
+
+    <label for="payload">Payload JSON</label>
+    <textarea id="payload">{
+  "symbol": "ETHUSDT",
+  "side": "buy",
+  "quantity": 0.01,
+  "price": 3500,
+  "status": "entry",
+  "secret": "gajraj09"
+}</textarea>
+
+    <label for="secret">Webhook Secret</label>
+    <input id="secret" value="gajraj09" />
+
+    <button class="primary" onclick="sendWebhook()">Place Order</button>
+    <button class="secondary" onclick="sendChase()">Chase Limit Order</button>
+
+    <div id="status" class="status">Waiting for action...</div>
+  </div>
+
+  <script>
+    async function sendWebhook() {
+      const payload = JSON.parse(document.getElementById('payload').value);
+      payload.secret = document.getElementById('secret').value;
+      const res = await fetch('/webhook', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      document.getElementById('status').innerText = JSON.stringify(data, null, 2);
+    }
+
+    async function sendChase() {
+      const payload = JSON.parse(document.getElementById('payload').value);
+      payload.secret = document.getElementById('secret').value;
+      const res = await fetch('/chase', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      document.getElementById('status').innerText = JSON.stringify(data, null, 2);
+    }
+  </script>
+</body>
+</html>
