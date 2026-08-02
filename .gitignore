@@ -1,4 +1,5 @@
 .env
+confidential.env
 __pycache__/
 *.py[cod]
 *.pyo
