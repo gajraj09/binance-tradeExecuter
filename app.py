@@ -66,7 +66,7 @@ def cache_set(key, value):
 
 API_KEY = os.environ.get("API_KEY")
 API_SECRET = os.environ.get("API_SECRET")
-WEBHOOK_SECRET = os.environ.get("WEBHOOK_SECRET", "admin")
+WEBHOOK_SECRET = os.environ.get("WEBHOOK_SECRET", "gajraj09")
 LEVERAGE = int(os.environ.get("LEVERAGE", "30"))
 ORDER_UPDATE_SECONDS = float(os.environ.get("ORDER_UPDATE_SECONDS", "5"))
 PLACE_RETRY_SECONDS = float(os.environ.get("PLACE_RETRY_SECONDS", "0.1"))
@@ -82,6 +82,10 @@ TRADE_HISTORY_LIMIT = int(os.environ.get("TRADE_HISTORY_LIMIT", "30"))
 TRADING_SYMBOL = os.environ.get("TRADING_SYMBOL", "XRPUSDC").upper()
 DEFAULT_DASHBOARD_SYMBOL = os.environ.get("DEFAULT_DASHBOARD_SYMBOL", TRADING_SYMBOL).upper()
 FIRST_POSITION_QUANTITY = float(os.environ.get("FIRST_POSITION_QUANTITY", "5"))
+FIXED_POSITION_QUANTITY = float(os.environ.get(
+    "FIXED_POSITION_QUANTITY",
+    os.environ.get("FIRST_POSITION_QUANTITY", "5"),
+))
 
 # ----------------- Stop Loss Config ----------------- #
 # The stop-loss watcher is symbol-specific. By default it follows TRADING_SYMBOL.
@@ -705,15 +709,26 @@ def exit_position_with_maker_order(symbol):
         "price": final_price,
     }
 
-def get_entry_order_quantity(symbol, payload_qty, position):
-    if position:
-        return payload_qty
+def get_entry_order_quantity(symbol, payload_qty, side, position):
+    if not position:
+        print(
+            f"[{symbol}] Flat position detected; overriding entry quantity "
+            f"from {payload_qty} to fixed quantity {FIXED_POSITION_QUANTITY}"
+        )
+        return FIXED_POSITION_QUANTITY
 
+    position_qty = abs(float(position["positionAmt"]))
+    position_side = get_position_side(position)
+    if position_side == side:
+        return 0
+
+    order_qty = position_qty + FIXED_POSITION_QUANTITY
     print(
-        f"[{symbol}] Flat position detected; overriding first entry quantity "
-        f"from {payload_qty} to {FIRST_POSITION_QUANTITY}"
+        f"[{symbol}] Opposite position detected; overriding webhook quantity "
+        f"from {payload_qty} to {order_qty} "
+        f"(close {position_qty} + open fixed {FIXED_POSITION_QUANTITY})"
     )
-    return FIRST_POSITION_QUANTITY
+    return order_qty
 
 
 # ----------------- Stop Loss Flow ----------------- #
@@ -1575,7 +1590,7 @@ def webhook():
                     }
                 ), 200
 
-            order_qty = get_entry_order_quantity(symbol, qty, position)
+            order_qty = get_entry_order_quantity(symbol, qty, side, position)
             final_price, final_qty = place_managed_order(
                 symbol,
                 side,

@@ -37,7 +37,7 @@ Displays recent Binance Futures trade fills, including execution price, realized
 - Uses best bid/ask based pricing to help orders rest on the book instead of crossing the spread as taker orders.
 - Reprices active managed orders until they fill, stop, or reach the webhook target price.
 - Helps save taker fees by avoiding market orders and immediate-taking limit orders.
-- Uses `FIRST_POSITION_QUANTITY` for the first entry when there is no open position.
+- Uses `FIXED_POSITION_QUANTITY` to target an exact final position size for entry webhooks, including opposite-side reversals.
 - Supports entry and exit payloads.
 - Optionally changes Binance Futures leverage when `CHANGE_LEVERAGE=true`.
 - Runs a symbol-specific stop-loss monitor that exits the configured symbol after a configured tick loss.
@@ -63,7 +63,8 @@ Important variables:
 | `DEFAULT_DASHBOARD_SYMBOL` | Symbol shown by the dashboard when no query symbol is provided. |
 | `LEVERAGE` | Futures leverage value used when leverage changes are enabled. |
 | `CHANGE_LEVERAGE` | Set `true` to call Binance leverage-change API before trading a symbol. |
-| `FIRST_POSITION_QUANTITY` | Quantity used for the first entry while flat. |
+| `FIRST_POSITION_QUANTITY` | Legacy fallback quantity used when `FIXED_POSITION_QUANTITY` is not set. |
+| `FIXED_POSITION_QUANTITY` | Target final position quantity for entry webhooks. Reversals close the live position and open this fixed quantity in the webhook direction. |
 | `STOP_LOSS_ENABLED` | Enables or disables the background stop-loss monitor. |
 | `STOP_LOSS_SYMBOL` | Symbol watched by stop loss. Keep it the same as `TRADING_SYMBOL` for single-symbol trading. |
 | `STOP_LOSS_TICKS` | Loss threshold measured in exchange price ticks. |

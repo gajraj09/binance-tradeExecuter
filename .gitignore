@@ -1,4 +1,5 @@
 .env
+.gitignore
 confidential.env
 __pycache__/
 *.py[cod]
